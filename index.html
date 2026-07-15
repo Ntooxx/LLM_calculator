@@ -54,6 +54,16 @@ tailwind.config={
   </div>
 
   <div class="bg-dark-900 border border-dark-800/80 rounded-xl p-4 space-y-3">
+    <div class="flex items-center gap-2 pb-2.5 border-b border-dark-800/60"><i data-lucide="clock" class="w-3.5 h-3.5 text-neutral-500"></i><h2 class="font-semibold text-[11px] tracking-widest uppercase text-neutral-500">Throughput</h2></div>
+    <div><div class="flex justify-between text-[11px] mb-1"><span class="text-neutral-400">Requests / minute</span><span class="text-neutral-500 font-mono" id="lbl-rpm">10</span></div><input type="number" id="param-rpm" value="10" class="w-full bg-dark-950 border border-dark-700/60 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:border-neutral-500/60 transition" oninput="calculateCosts()"></div>
+    <div class="grid grid-cols-3 gap-2 pt-1">
+      <div class="bg-dark-950/60 rounded-lg px-2 py-1.5 text-center border border-dark-800/40"><div class="text-[9px] text-neutral-500">/ min</div><div class="font-mono text-[11px] text-neutral-300" id="lbl-cost-min">$--</div></div>
+      <div class="bg-dark-950/60 rounded-lg px-2 py-1.5 text-center border border-dark-800/40"><div class="text-[9px] text-neutral-500">/ hour</div><div class="font-mono text-[11px] text-neutral-300" id="lbl-cost-hr">$--</div></div>
+      <div class="bg-dark-950/60 rounded-lg px-2 py-1.5 text-center border border-dark-800/40"><div class="text-[9px] text-neutral-500">/ day</div><div class="font-mono text-[11px] text-neutral-300" id="lbl-cost-day">$--</div></div>
+    </div>
+  </div>
+
+  <div class="bg-dark-900 border border-dark-800/80 rounded-xl p-4 space-y-3">
     <div class="flex items-center justify-between pb-2 border-b border-dark-800/60">
       <div class="flex items-center gap-2"><i data-lucide="cpu" class="w-3.5 h-3.5 text-neutral-500"></i><h2 class="font-semibold text-[11px] tracking-widest uppercase text-neutral-500">Agent Sim</h2></div>
       <label class="relative inline-flex items-center cursor-pointer">
@@ -122,6 +132,8 @@ tailwind.config={
             <th class="py-3 px-3 font-medium text-right">Input $/1M</th>
             <th class="py-3 px-3 font-medium text-right">Output $/1M</th>
             <th class="py-3 px-3 font-medium text-right">Single Run</th>
+            <th class="py-3 px-3 font-medium text-right">Cost/min</th>
+            <th class="py-3 px-3 font-medium text-right">Cost/hr</th>
             <th class="py-3 pl-3 pr-5 font-medium cursor-pointer hover:text-neutral-300 transition text-right" onclick="setSort('cost')"><span class="text-neutral-200">Scaled</span> <span id="ico-cost">↑</span></th>
           </tr>
         </thead>

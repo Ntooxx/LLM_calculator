@@ -103,7 +103,7 @@ function toggleDetail(model, tr){
   tr.classList.add('expanded')
   const detail=document.createElement('tr')
   detail.className='detail-row'
-  detail.innerHTML='<td colspan="6"><div class="detail-inner"><div class="detail-content"></div></div></td>'
+  detail.innerHTML='<td colspan="8"><div class="detail-inner"><div class="detail-content"></div></div></td>'
   tr.after(detail)
   requestAnimationFrame(()=>{
     const container=detail.querySelector('.detail-content')
@@ -126,6 +126,7 @@ function toggleDetail(model, tr){
     }
     const single=inp+outCost
     const requests=+document.getElementById('param-requests').value||1
+    const rpm=+document.getElementById('param-rpm').value||1
     const scaled=single*requests
 
     const costTotal=inp+outCost
@@ -158,11 +159,13 @@ function toggleDetail(model, tr){
             '<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500/70"></span>Output <strong class="font-mono text-neutral-400">'+fmt(output)+'</strong></span>'+
           '</div>'+
         '</div>'+
-        '<div class="flex-shrink-0 grid grid-cols-2 gap-2">'+
-          '<div class="bg-dark-900/80 rounded-lg px-3 py-2 border border-dark-800/40 text-center"><div class="text-[9px] text-neutral-500">$/1M in</div><div class="font-mono text-[12px] text-neutral-200 font-bold">$'+(pR*1e6).toFixed(2)+'</div></div>'+
-          '<div class="bg-dark-900/80 rounded-lg px-3 py-2 border border-dark-800/40 text-center"><div class="text-[9px] text-neutral-500">$/1M out</div><div class="font-mono text-[12px] text-neutral-200 font-bold">$'+(cR*1e6).toFixed(2)+'</div></div>'+
-          '<div class="bg-dark-900/80 rounded-lg px-3 py-2 border border-dark-800/40 text-center"><div class="text-[9px] text-neutral-500">Context</div><div class="font-mono text-[12px] '+(oom?'text-red-400':'text-neutral-200')+' font-bold">'+(model.context_length>=1e6?(model.context_length/1e6).toFixed(1)+'M':(model.context_length/1e3).toFixed(0)+'K')+'</div></div>'+
-          '<div class="bg-dark-900/80 rounded-lg px-3 py-2 border border-dark-800/40 text-center"><div class="text-[9px] text-neutral-500">Usage</div><div class="font-mono text-[12px] '+(oom?'text-red-400':'text-emerald-400')+' font-bold">'+ctxPct.toFixed(0)+'%</div></div>'+
+        '<div class="flex-shrink-0 grid grid-cols-3 gap-1.5">'+
+          '<div class="bg-dark-900/80 rounded-lg px-2 py-1.5 border border-dark-800/40 text-center"><div class="text-[8px] text-neutral-500">$/1M in</div><div class="font-mono text-[11px] text-neutral-200 font-bold">$'+(pR*1e6).toFixed(2)+'</div></div>'+
+          '<div class="bg-dark-900/80 rounded-lg px-2 py-1.5 border border-dark-800/40 text-center"><div class="text-[8px] text-neutral-500">$/1M out</div><div class="font-mono text-[11px] text-neutral-200 font-bold">$'+(cR*1e6).toFixed(2)+'</div></div>'+
+          '<div class="bg-dark-900/80 rounded-lg px-2 py-1.5 border border-dark-800/40 text-center"><div class="text-[8px] text-neutral-500">Context</div><div class="font-mono text-[11px] '+(oom?'text-red-400':'text-neutral-200')+' font-bold">'+(model.context_length>=1e6?(model.context_length/1e6).toFixed(1)+'M':(model.context_length/1e3).toFixed(0)+'K')+'</div></div>'+
+          '<div class="bg-dark-900/80 rounded-lg px-2 py-1.5 border border-dark-800/40 text-center"><div class="text-[8px] text-neutral-500">Usage</div><div class="font-mono text-[11px] '+(oom?'text-red-400':'text-emerald-400')+' font-bold">'+ctxPct.toFixed(0)+'%</div></div>'+
+          '<div class="bg-dark-900/80 rounded-lg px-2 py-1.5 border border-dark-800/40 text-center"><div class="text-[8px] text-neutral-500">/ min</div><div class="font-mono text-[11px] text-neutral-200 font-bold">$'+(single*rpm).toFixed(4)+'</div></div>'+
+          '<div class="bg-dark-900/80 rounded-lg px-2 py-1.5 border border-dark-800/40 text-center"><div class="text-[8px] text-neutral-500">/ hour</div><div class="font-mono text-[11px] text-neutral-300 font-bold">$'+(single*rpm*60).toFixed(4)+'</div></div>'+
         '</div>'+
       '</div>'
     detail.classList.add('open')
@@ -178,6 +181,7 @@ function calculateCosts(){
   const turns=+document.getElementById('sim-turns').value||10
   const growth=+document.getElementById('sim-growth').value||0
   const simOut=+document.getElementById('sim-output').value||0
+  const rpm=+document.getElementById('param-rpm').value||1
   const q=document.getElementById('search-model').value.toLowerCase()
   const ctxMin=+document.querySelector('input[name="ctx"]:checked').value||0
 
@@ -185,6 +189,7 @@ function calculateCosts(){
   document.getElementById('lbl-input').textContent=fmt(prompt)
   document.getElementById('lbl-output').textContent=fmt(output)
   document.getElementById('lbl-req').textContent=fmt(requests)
+  document.getElementById('lbl-rpm').textContent=String(rpm)
   document.getElementById('lbl-turns').textContent=String(turns)
   document.getElementById('lbl-growth').textContent=fmt(growth)
   document.getElementById('lbl-simout').textContent=fmt(simOut)
@@ -213,7 +218,9 @@ function calculateCosts(){
       }
     }
     const single=inp+outC
-    return{...m,single,scaled:single*requests,oom,inp,outC}
+    const costMin=single*rpm
+    const costHr=costMin*60
+    return{...m,single,scaled:single*requests,oom,inp,outC,costMin,costHr}
   })
 
   processed.sort((a,b)=>{
@@ -238,6 +245,14 @@ function calculateCosts(){
   }
   document.getElementById('sum-min').textContent=minCost===Infinity?'$—':'$'+minCost.toFixed(3)
   document.getElementById('sum-max').textContent=maxCost===-Infinity?'$—':'$'+maxCost.toFixed(3)
+
+  const cheapestModel=processed.find(m=>!m.oom&&m.scaled===minCost)
+  const minPerMin=cheapestModel?cheapestModel.costMin:0
+  const minPerHr=minPerMin*60
+  const minPerDay=minPerHr*24
+  document.getElementById('lbl-cost-min').textContent=minPerMin>0?'$'+minPerMin.toFixed(3):'$—'
+  document.getElementById('lbl-cost-hr').textContent=minPerHr>0?'$'+minPerHr.toFixed(3):'$—'
+  document.getElementById('lbl-cost-day').textContent=minPerDay>0?'$'+minPerDay.toFixed(3):'$—'
 
   const empty=document.getElementById('empty-state')
   if(processed.length===0){empty.classList.remove('hidden');tbody.innerHTML=''}
@@ -286,6 +301,8 @@ function calculateCosts(){
       '<td class="py-3 px-3 text-right"><div class="font-mono text-neutral-300">$'+inp1M+'</div></td>'+
       '<td class="py-3 px-3 text-right"><div class="font-mono text-neutral-300">$'+out1M+'</div></td>'+
       '<td class="py-3 px-3 text-right"><div class="font-mono text-neutral-400 text-[11px]">$'+(m.single<0.01?m.single.toFixed(6):m.single.toFixed(4))+'</div></td>'+
+      '<td class="py-3 px-3 text-right"><div class="font-mono text-neutral-400 text-[11px]">$'+(m.costMin.toFixed(4))+'</div></td>'+
+      '<td class="py-3 px-3 text-right"><div class="font-mono text-neutral-400 text-[11px]">$'+(m.costHr.toFixed(4))+'</div></td>'+
       '<td class="py-3 pl-3 pr-5 text-right"><div class="font-mono '+costCls+' text-[13px]">$'+m.scaled.toFixed(3)+'</div><div class="text-[9px] text-neutral-500">for '+requests+' runs</div>'+costBar+'</td>'
 
     tr.addEventListener('click',()=>toggleDetail(m,tr))
