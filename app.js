@@ -32,7 +32,7 @@ let modelsData=[]
 let filter='all'
 let sortKey='cost'
 let sortDir='asc'
-let expandedIdx=null
+
 
 window.addEventListener('DOMContentLoaded',()=>{lucide.createIcons();fetchOpenRouterData()})
 
@@ -67,7 +67,7 @@ async function fetchOpenRouterData(){
 
 function setFilter(f){
   filter=f
-  expandedIdx=null
+  expandedModelId=null
   document.querySelectorAll('[id^="flt-"]').forEach(el=>{
     const p=el.id.replace('flt-','')
     el.className=p===f
@@ -87,17 +87,19 @@ function setSort(key){
 
 function fmt(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':String(n)}
 
-function toggleDetail(idx, tr){
-  if(expandedIdx===idx){
+let expandedModelId=null
+
+function toggleDetail(model, tr){
+  if(expandedModelId===model.id){
     const detail=document.querySelector('.detail-row')
     if(detail){detail.classList.remove('open');setTimeout(()=>detail.remove(),350)}
     tr.classList.remove('expanded')
-    expandedIdx=null
+    expandedModelId=null
     return
   }
   document.querySelectorAll('.detail-row').forEach(el=>el.remove())
   document.querySelectorAll('.expanded').forEach(el=>el.classList.remove('expanded'))
-  expandedIdx=idx
+  expandedModelId=model.id
   tr.classList.add('expanded')
   const detail=document.createElement('tr')
   detail.className='detail-row'
@@ -105,7 +107,6 @@ function toggleDetail(idx, tr){
   tr.after(detail)
   requestAnimationFrame(()=>{
     const container=detail.querySelector('.detail-content')
-    const model=modelsData[idx]
     const pR=+model.pricing.prompt||0,cR=+model.pricing.completion||0
     const sim=document.getElementById('sim-active').checked
     let inp=0,outCost=0,oom=false
@@ -253,7 +254,7 @@ function calculateCosts(){
     if(cheap)rowBg='bg-emerald-950/15 hover:bg-emerald-950/25'
     else if(dear)rowBg='bg-red-950/10 hover:bg-red-950/20'
     else if(m.oom)rowBg='bg-red-950/5 hover:bg-red-950/10'
-    tr.className='model-row '+(expandedIdx===i?'expanded ':'')+rowBg+' transition'
+    tr.className='model-row '+(expandedModelId===m.id?'expanded ':'')+rowBg+' transition'
 
     const inp1M=(+m.pricing.prompt*1e6).toFixed(2)
     const out1M=(+m.pricing.completion*1e6).toFixed(2)
@@ -287,7 +288,7 @@ function calculateCosts(){
       '<td class="py-3 px-3 text-right"><div class="font-mono text-neutral-400 text-[11px]">$'+(m.single<0.01?m.single.toFixed(6):m.single.toFixed(4))+'</div></td>'+
       '<td class="py-3 pl-3 pr-5 text-right"><div class="font-mono '+costCls+' text-[13px]">$'+m.scaled.toFixed(3)+'</div><div class="text-[9px] text-neutral-500">for '+requests+' runs</div>'+costBar+'</td>'
 
-    tr.addEventListener('click',()=>toggleDetail(i,tr))
+    tr.addEventListener('click',()=>toggleDetail(m,tr))
     tbody.appendChild(tr)
   })
 
