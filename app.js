@@ -129,35 +129,14 @@ function toggleDetail(model, tr){
     const rpm=+document.getElementById('param-rpm').value||1
     const scaled=single*requests
 
-    const costTotal=inp+outCost
-    const inpPct=costTotal>0?(inp/costTotal*100):0
-    const donut=costTotal>0?`conic-gradient(#10b981 0% ${inpPct}%, #6b7280 ${inpPct}% 100%)`:'#262626'
-
-    const totalTokens=cache+prompt+output
-    const cPct=totalTokens>0?(cache/totalTokens*100):0
-    const pPct=totalTokens>0?(prompt/totalTokens*100):0
-    const oPct=totalTokens>0?(output/totalTokens*100):0
-
     const ctxPct=Math.min((cache+prompt)/model.context_length*100,100)
 
     container.innerHTML=
       '<div class="flex items-start gap-6 px-5 py-4 bg-dark-950/30 border-t border-dark-800/40">'+
-        '<div class="flex items-center gap-4 flex-shrink-0">'+
-          '<div class="donut" style="background:'+donut+'"><div class="donut-hole flex items-center justify-center text-[10px] font-mono '+(oom||outCost===0?'text-neutral-500':'text-emerald-400')+'">'+(costTotal>0?'$'+single.toFixed(4):'$0')+'</div></div>'+
-          '<div class="text-[10px] space-y-1"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-neutral-400">Input</span><span class="font-mono text-neutral-300">$'+(inp).toFixed(4)+'</span></div><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-neutral-500"></span><span class="text-neutral-400">Output</span><span class="font-mono text-neutral-300">$'+(outCost).toFixed(4)+'</span></div></div>'+
-        '</div>'+
-        '<div class="flex-1 min-w-0 space-y-2">'+
-          '<div class="flex items-center justify-between text-[10px]"><span class="text-neutral-400">Token composition</span><span class="font-mono text-neutral-500">'+fmt(totalTokens)+' total</span></div>'+
-          '<div class="w-full h-2 bg-dark-800/60 rounded-full overflow-hidden flex">'+
-            '<div class="h-full bg-blue-500/50 rounded-l-full" style="width:'+cPct+'%"></div>'+
-            '<div class="h-full bg-purple-500/50" style="width:'+pPct+'%"></div>'+
-            '<div class="h-full bg-amber-500/50 rounded-r-full" style="width:'+oPct+'%"></div>'+
-          '</div>'+
-          '<div class="flex gap-4 text-[9px]">'+
-            '<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-500/70"></span>Cached <strong class="font-mono text-neutral-400">'+fmt(cache)+'</strong></span>'+
-            '<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-purple-500/70"></span>Prompt <strong class="font-mono text-neutral-400">'+fmt(prompt)+'</strong></span>'+
-            '<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500/70"></span>Output <strong class="font-mono text-neutral-400">'+fmt(output)+'</strong></span>'+
-          '</div>'+
+        '<div class="flex-shrink-0 space-y-1.5 min-w-[140px]">'+
+          '<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-[10px] text-neutral-400">Input</span><span class="font-mono text-neutral-300 text-[11px]">$'+(inp).toFixed(4)+'</span></div>'+
+          '<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-neutral-500"></span><span class="text-[10px] text-neutral-400">Output</span><span class="font-mono text-neutral-300 text-[11px]">$'+(outCost).toFixed(4)+'</span></div>'+
+          '<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span><span class="text-[10px] text-neutral-400">Total</span><span class="font-mono text-neutral-200 text-[11px] font-bold">$'+single.toFixed(4)+'</span></div>'+
         '</div>'+
         '<div class="flex-shrink-0 grid grid-cols-3 gap-1.5">'+
           '<div class="bg-dark-900/80 rounded-lg px-2 py-1.5 border border-dark-800/40 text-center"><div class="text-[8px] text-neutral-500">$/1M in</div><div class="font-mono text-[11px] text-neutral-200 font-bold">$'+(pR*1e6).toFixed(2)+'</div></div>'+
