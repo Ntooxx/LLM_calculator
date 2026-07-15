@@ -198,6 +198,7 @@ function calculateCosts(){
     if(q&&!m.name.toLowerCase().includes(q)&&!m.id.toLowerCase().includes(q))return false
     if(filter!=='all'&&!m.id.startsWith(filter+'/'))return false
     if(m.context_length<ctxMin)return false
+    if((+m.pricing.prompt||0)<=0||(+m.pricing.completion||0)<=0)return false
     return true
   })
 
@@ -327,6 +328,7 @@ function exportCSV(){
     if(q&&!m.name.toLowerCase().includes(q)&&!m.id.toLowerCase().includes(q))return false
     if(filter!=='all'&&!m.id.startsWith(filter+'/'))return false
     if(m.context_length<ctxMin)return false
+    if((+m.pricing.prompt||0)<=0||(+m.pricing.completion||0)<=0)return false
     return true
   })
   const rows=[['Model','ID','Context','Input $/1M','Output $/1M','Single Run $','Total for '+requests+' Runs $','OOM']]
